@@ -1,0 +1,24 @@
+[package]
+name = "graphql"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+axum = "0.8.1"
+async-graphql = { version = "7.0.17", features = ["apollo_tracing", "dataloader"] }
+async-graphql-axum = "7.0.17"
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "postgres", "macros", "uuid", "chrono"] }
+jsonwebtoken = "8"
+tokio = { version = "1", features = ["full"] }
+dotenv = "0.15"
+serde = { version = "1", features = ["derive"] }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["serde", "v7"] }
+bcrypt = "0.15"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+tower-http = { version = "0.5", features = ["cors"] }
+serde_json = "1.0"
+hyper = { version = "1", features = ["full"] }
+http-body-util = "0.1"
+bytes = "1"

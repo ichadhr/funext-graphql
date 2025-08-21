@@ -1,0 +1,233 @@
+@token = eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJlYzA1YjQyMi04MTk0LTQ1NjgtOWU0Yy0xMzhkYThkNjhmZDYiLCJyb2xlIjoiYWRtaW4iLCJleHAiOjE3NTU4MjAxNDl9.iNZAaidc4_C9m6KnWCE91L7971vmzx6anR_zc4InBGk
+
+### Login User
+POST http://localhost:8000/graphql
+Content-Type: application/json
+
+{
+  "query": "mutation { usersMutation { login(input: { username: \"admin\", password: \"admin\" }) { token user { id username email role } } } }"
+}
+
+
+### Create User
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "mutation { usersMutation { createUser(input: { username: \"test\", email: \"test@example.com\", passwordHash: \"test\", role: \"\" }) { id username email role } } }"
+}
+
+### Get All Users (Protected)
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query { usersQuery { users { id username email role } } }"
+}
+
+### Get All Albums (Protected)
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query { albumsDetails { albumId albumTitle artistName trackCount genres minPrice maxPrice avgPrice } }"
+}
+
+### Get Users (Basic)
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query { usersFluentTable { rows { id username email role } rowCount } }"
+}
+
+### Get Users with Pagination
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetUsersWithPagination($page: Int!, $pageSize: Int!) { usersFluentTable(pagination: { page: $page, pageSize: $pageSize }) { rows { id username email role } rowCount } }",
+  "variables": {
+    "page": 1,
+    "pageSize": 5
+  }
+}
+
+### Get Users with Sorting
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetUsersWithSorting($sortBy: String!, $sortDesc: Boolean!) { usersFluentTable(sort: [{ id: $sortBy, desc: $sortDesc }]) { rows { id username email role } rowCount } }",
+  "variables": {
+    "sortBy": "username",
+    "sortDesc": false
+  }
+}
+
+### Get Users with Filtering
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetUsersWithFiltering($filterId: String!, $filterValue: String!) { usersFluentTable(filter: [{ id: $filterId, value: $filterValue }]) { rows { id username email role } rowCount } }",
+  "variables": {
+    "filterId": ["email"],
+    "filterValue": "example.com"
+  }
+}
+
+### Get Users with CONTAINS Filter
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetUsersWithContainsFilter($filterId: String!, $filterValue: String!) { usersFluentTable(filter: [{ id: $filterId, value: $filterValue, operator: CONTAINS }]) { rows { id username email role } rowCount } }",
+  "variables": {
+    "filterId": ["username"],
+    "filterValue": "test"
+  }
+}
+
+### Get Users with Combined Pagination, Sorting, and Filtering
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetUsersCombined($page: Int!, $pageSize: Int!, $sortBy: String!, $sortDesc: Boolean!, $filterId: String!, $filterValue: String!) { usersFluentTable(pagination: { page: $page, pageSize: $pageSize }, sort: [{ id: $sortBy, desc: $sortDesc }], filter: [{ id: $filterId, value: $filterValue }]) { rows { id username email role } rowCount } }",
+  "variables": {
+    "page": 1,
+    "pageSize": 10,
+    "sortBy": "username",
+    "sortDesc": false,
+    "filterId": ["role"],
+    "filterValue": "user"
+  }
+}
+
+### Get Albums (Basic)
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query { albumsFluentTable { rows { albumId albumTitle artistName trackCount genres minPrice maxPrice avgPrice } rowCount } }"
+}
+
+### Get Albums with Pagination
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetAlbumsWithPagination($page: Int!, $pageSize: Int!) { albumsFluentTable(pagination: { page: $page, pageSize: $pageSize }) { rows { albumId albumTitle artistName trackCount genres minPrice maxPrice avgPrice } rowCount } }",
+  "variables": {
+    "page": 1,
+    "pageSize": 5
+  }
+}
+
+### Get Albums with Sorting
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetAlbumsWithSorting($sortBy: String!, $sortDesc: Boolean!) { albumsFluentTable(sort: [{ id: $sortBy, desc: $sortDesc }]) { rows { albumId albumTitle artistName trackCount genres minPrice maxPrice avgPrice } rowCount } }",
+  "variables": {
+    "sortBy": "album_title",
+    "sortDesc": false
+  }
+}
+
+### Get Albums with Filtering
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetAlbumsWithFiltering($filterId: String!, $filterValue: String!) { albumsFluentTable(filter: [{ id: $filterId, value: $filterValue }]) { rows { albumId albumTitle artistName trackCount genres minPrice maxPrice avgPrice } rowCount } }",
+  "variables": {
+    "filterId": ["artist_name"],
+    "filterValue": "Queen"
+  }
+  
+}
+
+### Get Users with Multiple CONTAINS Filters
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetUsersWithMultipleContainsFilters($usernameFilter: String!, $emailFilter: String!) { usersFluentTable(filter: [{ id: \"username\", value: $usernameFilter, operator: CONTAINS }, { id: \"email\", value: $emailFilter, operator: CONTAINS }]) { rows { id username email role } rowCount } }",
+  "variables": {
+    "usernameFilter": "test",
+    "emailFilter": "example.com"
+  }
+}
+  
+### Get Albums with CONTAINS Filter
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetAlbumsWithContainsFilter($filterId: String!, $filterValue: String!) { albumsFluentTable(filter: [{ id: $filterId, value: $filterValue, operator: CONTAINS }]) { rows { albumId albumTitle artistName trackCount genres minPrice maxPrice avgPrice } rowCount } }",
+  "variables": {
+    "filterId": ["album_title"],
+    "filterValue": "great"
+  }
+}
+
+
+### Get Albums with Multiple CONTAINS Filters
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetAlbumsWithMultipleContainsFilters($genreFilter1: String!, $genreFilter2: String!) { albumsFluentTable(filter: [{ id: \"genres\", value: $genreFilter1, operator: CONTAINS }, { id: \"genres\", value: $genreFilter2, operator: CONTAINS }]) { rows { albumId albumTitle artistName trackCount genres minPrice maxPrice avgPrice } rowCount } }",
+  "variables": {
+    "genreFilter1": "Rock",
+    "genreFilter2": "Metal"
+  }
+}
+
+### Get Albums with Multi-Column Single-Value CONTAINS Filter
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetAlbumsMultiColumnSingleValueFilter($searchValue: String!) { albumsFluentTable(filter: [{ id: [\"album_title\", \"artist_name\"], value: $searchValue, operator: CONTAINS }]) { rows { albumId albumTitle artistName trackCount genres minPrice maxPrice avgPrice } rowCount } }",
+  "variables": {
+    "searchValue": "rock"
+  }
+}
+
+### Get Albums with Combined Pagination, Sorting, and Filtering
+POST http://localhost:8000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetAlbumsCombined($page: Int!, $pageSize: Int!, $sortBy: String!, $sortDesc: Boolean!, $filterId: String!, $filterValue: String!) { albumsFluentTable(pagination: { page: $page, pageSize: $pageSize }, sort: [{ id: $sortBy, desc: $sortDesc }], filter: [{ id: $filterId, value: $filterValue }]) { rows { albumId albumTitle artistName trackCount genres minPrice maxPrice avgPrice } rowCount } }",
+  "variables": {
+    "page": 1,
+    "pageSize": 10,
+    "sortBy": "album_title",
+    "sortDesc": false,
+    "filterId": ["genres"],
+    "filterValue": "Rock"
+  }
+}
